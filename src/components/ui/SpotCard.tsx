@@ -15,7 +15,7 @@ export default function SpotCard({ spot, compact = false }: SpotCardProps) {
   const { favorites, toggleFavorite } = useStore();
   const spotId = spot.id || (spot as unknown as { _id: string })._id;
   const isFavorite = favorites.includes(spotId);
-  const coverImage = (spot as unknown as { banner?: string }).banner || (spot.images && spot.images[0]) || null;
+  const coverImage = spot.banner || (spot.images && spot.images[0]) || null;
 
   return (
     <div className="group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-gray-100 overflow-hidden transition-all duration-300 hover:-translate-y-1">

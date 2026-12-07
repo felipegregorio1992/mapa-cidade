@@ -90,7 +90,7 @@ export default function LocalPage({ params }: { params: Promise<{ id: string }> 
           {/* Hero Image */}
           <div className="relative h-64 sm:h-80 bg-gradient-to-br from-teal-100 to-emerald-50 rounded-2xl overflow-hidden flex items-center justify-center">
             {(() => {
-              const heroSrc = (spot as unknown as { banner?: string }).banner || (spot.images && spot.images[0]);
+              const heroSrc = spot.banner || (spot.images && spot.images[0]);
               return heroSrc ? (
                 <img src={heroSrc} alt={spot.name} className="absolute inset-0 w-full h-full object-cover" />
               ) : (
