@@ -89,11 +89,14 @@ export default function LocalPage({ params }: { params: Promise<{ id: string }> 
         <div className="lg:col-span-2 space-y-6">
           {/* Hero Image */}
           <div className="relative h-64 sm:h-80 bg-gradient-to-br from-teal-100 to-emerald-50 rounded-2xl overflow-hidden flex items-center justify-center">
-            {spot.images && spot.images.length > 0 && spot.images[0] ? (
-              <img src={spot.images[0]} alt={spot.name} className="absolute inset-0 w-full h-full object-cover" />
-            ) : (
-              <MapPin className="w-20 h-20 text-teal-200" />
-            )}
+            {(() => {
+              const heroSrc = (spot as unknown as { banner?: string }).banner || (spot.images && spot.images[0]);
+              return heroSrc ? (
+                <img src={heroSrc} alt={spot.name} className="absolute inset-0 w-full h-full object-cover" />
+              ) : (
+                <MapPin className="w-20 h-20 text-teal-200" />
+              );
+            })()}
             <div
               className="absolute top-4 left-4 px-3 py-1.5 text-xs font-medium text-white rounded-full"
               style={{ backgroundColor: categoryColors[spot.category] }}

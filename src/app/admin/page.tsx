@@ -27,6 +27,7 @@ import { Category } from '@/types';
 
 const LocationPicker = dynamic(() => import('@/components/map/LocationPicker'), { ssr: false });
 import ImageUploader from '@/components/ui/ImageUploader';
+import BannerUploader from '@/components/ui/BannerUploader';
 
 type Tab = 'dashboard' | 'spots' | 'events' | 'pending' | 'users' | 'banners';
 
@@ -46,6 +47,7 @@ interface SpotData {
   socialMedia: { instagram?: string; facebook?: string; twitter?: string };
   website?: string;
   observations?: string;
+  banner?: string;
   images: string[];
   status: 'active' | 'inactive' | 'pending';
   featured: boolean;
@@ -329,6 +331,7 @@ function SpotForm({ spot, onClose, onSaved }: { spot: SpotData | null; onClose: 
     socialMedia: spot?.socialMedia || {},
     website: spot?.website || '',
     observations: spot?.observations || '',
+    banner: spot?.banner || '',
     images: spot?.images || [],
     status: spot?.status || 'active',
     featured: spot?.featured || false,
@@ -436,8 +439,25 @@ function SpotForm({ spot, onClose, onSaved }: { spot: SpotData | null; onClose: 
             <label className="block text-sm font-medium text-gray-700 mb-1">Observações</label>
             <textarea rows={2} value={form.observations} onChange={(e) => setForm({ ...form, observations: e.target.value })} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 resize-none" />
           </div>
+
+          {/* Banner */}
           <div className="sm:col-span-2">
-            <label className="block text-sm font-medium text-gray-700 mb-1">Fotos</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Foto do Banner
+              <span className="ml-1.5 text-xs font-normal text-gray-400">— exibida como capa do local</span>
+            </label>
+            <BannerUploader
+              value={form.banner || ''}
+              onChange={(url) => setForm({ ...form, banner: url })}
+            />
+          </div>
+
+          {/* Gallery */}
+          <div className="sm:col-span-2">
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Galeria de Fotos
+              <span className="ml-1.5 text-xs font-normal text-gray-400">— fotos exibidas na galeria do local</span>
+            </label>
             <ImageUploader
               images={form.images || []}
               onChange={(imgs) => setForm({ ...form, images: imgs })}

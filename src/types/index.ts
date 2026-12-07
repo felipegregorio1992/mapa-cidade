@@ -28,6 +28,7 @@ export interface TouristSpot {
   };
   website?: string;
   observations?: string;
+  banner?: string;
   images: string[];
   videos?: string[];
   status: 'active' | 'inactive' | 'pending';
