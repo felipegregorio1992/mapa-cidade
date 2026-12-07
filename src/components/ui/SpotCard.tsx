@@ -15,13 +15,14 @@ export default function SpotCard({ spot, compact = false }: SpotCardProps) {
   const { favorites, toggleFavorite } = useStore();
   const spotId = spot.id || (spot as unknown as { _id: string })._id;
   const isFavorite = favorites.includes(spotId);
+  const coverImage = (spot as unknown as { banner?: string }).banner || (spot.images && spot.images[0]) || null;
 
   return (
     <div className="group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-gray-100 overflow-hidden transition-all duration-300 hover:-translate-y-1">
       {/* Image */}
       <div className="relative h-48 bg-gradient-to-br from-teal-100 to-emerald-50 overflow-hidden">
-        {spot.images && spot.images.length > 0 && spot.images[0] ? (
-          <img src={spot.images[0]} alt={spot.name} className="absolute inset-0 w-full h-full object-cover" />
+        {coverImage ? (
+          <img src={coverImage} alt={spot.name} className="absolute inset-0 w-full h-full object-cover" />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center">
             <MapPin className="w-12 h-12 text-teal-300" />
