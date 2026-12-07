@@ -20,6 +20,7 @@ import { useStore } from '@/store/useStore';
 import { TouristSpot } from '@/types';
 import ReviewSection from '@/components/ui/ReviewSection';
 import ShareButton from '@/components/ui/ShareButton';
+import PhotoGallery from '@/components/ui/PhotoGallery';
 
 const MapView = dynamic(() => import('@/components/map/MapView'), { ssr: false });
 
@@ -134,19 +135,7 @@ export default function LocalPage({ params }: { params: Promise<{ id: string }> 
             </div>
           </div>
 
-          {/* Photo Gallery */}
-          {spot.images && spot.images.length > 1 && (
-            <div>
-              <h2 className="text-lg font-semibold text-gray-900 mb-3">Fotos</h2>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {spot.images.map((img, i) => (
-                  <div key={i} className="aspect-video rounded-xl overflow-hidden border border-gray-200">
-                    <img src={img} alt={`${spot.name} - Foto ${i + 1}`} className="w-full h-full object-cover" />
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+
 
           {/* Description */}
           <div className="prose prose-gray max-w-none">
@@ -160,6 +149,11 @@ export default function LocalPage({ params }: { params: Promise<{ id: string }> 
               </div>
             )}
           </div>
+
+          {/* Photo Gallery */}
+          {spot.images && spot.images.length > 0 && (
+            <PhotoGallery images={spot.images} spotName={spot.name} />
+          )}
 
           {/* Map */}
           <div>

@@ -92,7 +92,7 @@ export default function ImageUploader({ images, onChange, maxFiles = 5 }: ImageU
               <div className="flex flex-col items-center gap-2">
                 <Upload className="w-8 h-8 text-gray-300" />
                 <p className="text-sm text-gray-500">Clique para enviar fotos</p>
-                <p className="text-xs text-gray-400">JPG, PNG até 5MB • Máx {maxFiles} fotos</p>
+                <p className="text-xs text-gray-400">JPG, PNG até 5MB • {images.length}/{maxFiles} fotos</p>
               </div>
             )}
           </div>

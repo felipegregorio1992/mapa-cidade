@@ -441,6 +441,7 @@ function SpotForm({ spot, onClose, onSaved }: { spot: SpotData | null; onClose: 
             <ImageUploader
               images={form.images || []}
               onChange={(imgs) => setForm({ ...form, images: imgs })}
+              maxFiles={20}
             />
           </div>
         </div>
