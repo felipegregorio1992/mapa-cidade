@@ -39,6 +39,7 @@ export default function Footer() {
               <li><Link href="/mapa" className="text-sm hover:text-teal-400 transition-colors">Mapa Interativo</Link></li>
               <li><Link href="/roteiro" className="text-sm hover:text-teal-400 transition-colors">Roteiro IA</Link></li>
               <li><Link href="/eventos" className="text-sm hover:text-teal-400 transition-colors">Eventos</Link></li>
+              <li><Link href="/sobre" className="text-sm hover:text-teal-400 transition-colors">Sobre Nós</Link></li>
             </ul>
           </div>
 

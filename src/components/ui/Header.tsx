@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Menu, X, MapPin, Search, Heart, User, Compass, LogIn, LogOut } from 'lucide-react';
+import { Menu, X, MapPin, Search, Heart, User, Compass, LogIn, LogOut, Info } from 'lucide-react';
 import { useStore } from '@/store/useStore';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -42,6 +42,9 @@ export default function Header() {
             </Link>
             <Link href="/eventos" className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-teal-700 hover:bg-teal-50 rounded-lg transition-colors">
               Eventos
+            </Link>
+            <Link href="/sobre" className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-teal-700 hover:bg-teal-50 rounded-lg transition-colors">
+              Sobre Nós
             </Link>
           </nav>
 
@@ -155,6 +158,7 @@ export default function Header() {
             <MobileNavLink href="/mapa" icon={<MapPin className="w-4 h-4" />} label="Mapa" />
             <MobileNavLink href="/roteiro" icon={<Compass className="w-4 h-4" />} label="Roteiro IA" />
             <MobileNavLink href="/eventos" icon={<Heart className="w-4 h-4" />} label="Eventos" />
+            <MobileNavLink href="/sobre" icon={<Info className="w-4 h-4" />} label="Sobre Nós" />
             {user ? (
               <>
                 {(user.role === 'admin' || user.role === 'moderator') && (

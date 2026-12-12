@@ -21,6 +21,7 @@ import {
   AlertTriangle,
   Loader2,
   Image as ImageIcon,
+  Info,
 } from 'lucide-react';
 import { categoryLabels, categoryColors } from '@/data/spots';
 import { Category } from '@/types';
@@ -29,7 +30,7 @@ const LocationPicker = dynamic(() => import('@/components/map/LocationPicker'), 
 import ImageUploader from '@/components/ui/ImageUploader';
 import BannerUploader from '@/components/ui/BannerUploader';
 
-type Tab = 'dashboard' | 'spots' | 'events' | 'pending' | 'users' | 'banners';
+type Tab = 'dashboard' | 'spots' | 'events' | 'pending' | 'users' | 'banners' | 'sobre';
 
 interface SpotData {
   _id?: string;
@@ -125,6 +126,7 @@ export default function AdminPage() {
         <TabButton active={activeTab === 'pending'} onClick={() => setActiveTab('pending')} icon={<ClipboardCheck className="w-4 h-4" />} label="Solicitações" />
         <TabButton active={activeTab === 'users'} onClick={() => setActiveTab('users')} icon={<Users className="w-4 h-4" />} label="Usuários" />
         <TabButton active={activeTab === 'banners'} onClick={() => setActiveTab('banners')} icon={<ImageIcon className="w-4 h-4" />} label="Banners" />
+        <TabButton active={activeTab === 'sobre'} onClick={() => setActiveTab('sobre')} icon={<Info className="w-4 h-4" />} label="Sobre Nós" />
       </div>
 
       {activeTab === 'dashboard' && <DashboardTab />}
@@ -133,6 +135,7 @@ export default function AdminPage() {
       {activeTab === 'pending' && <PendingTab />}
       {activeTab === 'users' && <UsersTab />}
       {activeTab === 'banners' && <BannersTab />}
+      {activeTab === 'sobre' && <SobreTab />}
     </div>
   );
 }
@@ -953,6 +956,228 @@ function BannersTab() {
             ))}
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+// ============ SOBRE TAB ============
+interface AboutContent {
+  title: string;
+  subtitle: string;
+  description: string;
+  mission: string;
+  vision: string;
+  values: string;
+  teamDescription: string;
+  stats: { label: string; value: string }[];
+  contactEmail: string;
+  contactPhone: string;
+  heroImage?: string;
+}
+
+const defaultAbout: AboutContent = {
+  title: 'Sobre a TurismoEdu',
+  subtitle: 'Turismo educacional inteligente para Maricá',
+  description:
+    'A TurismoEdu é uma plataforma de turismo educacional criada para conectar moradores e visitantes aos principais pontos turísticos, culturais, históricos e naturais de Maricá, RJ.',
+  mission:
+    'Facilitar o acesso ao turismo educacional em Maricá, promovendo experiências enriquecedoras que conectam pessoas à história, cultura e natureza da cidade.',
+  vision:
+    'Ser a principal referência em turismo educacional do estado do Rio de Janeiro, transformando a forma como as pessoas descobrem e se relacionam com os destinos turísticos.',
+  values:
+    'Educação, sustentabilidade, acessibilidade, valorização da cultura local e inovação tecnológica a serviço do turismo.',
+  teamDescription:
+    'Nossa equipe é formada por profissionais apaixonados por turismo, tecnologia e educação, comprometidos em oferecer a melhor experiência para moradores e visitantes de Maricá.',
+  stats: [
+    { label: 'Locais Cadastrados', value: '50+' },
+    { label: 'Categorias', value: '9' },
+    { label: 'Avaliações', value: '200+' },
+    { label: 'Usuários Ativos', value: '1.000+' },
+  ],
+  contactEmail: 'contato@turismoedu.marica.rj.gov.br',
+  contactPhone: '(21) 2637-0100',
+};
+
+function SobreTab() {
+  const [form, setForm] = useState<AboutContent>(defaultAbout);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/admin/settings')
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.about) setForm({ ...defaultAbout, ...data.about });
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  const setField = (field: keyof AboutContent, value: string) =>
+    setForm((prev) => ({ ...prev, [field]: value }));
+
+  const setStat = (index: number, key: 'label' | 'value', val: string) => {
+    const stats = [...form.stats];
+    stats[index] = { ...stats[index], [key]: val };
+    setForm((prev) => ({ ...prev, stats }));
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    setSaved(false);
+    try {
+      const res = await fetch('/api/admin/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ about: form }),
+      });
+      if (res.ok) {
+        setSaved(true);
+        setTimeout(() => setSaved(false), 3000);
+      }
+    } catch {}
+    finally { setSaving(false); }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center py-16">
+        <Loader2 className="w-6 h-6 text-teal-600 animate-spin" />
+      </div>
+    );
+  }
+
+  const fieldClass = 'w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500';
+  const areaClass = `${fieldClass} resize-none`;
+
+  return (
+    <div className="space-y-6 max-w-3xl">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-xl font-semibold text-gray-900">Página Sobre Nós</h2>
+          <p className="text-sm text-gray-500 mt-0.5">
+            Edite o conteúdo exibido em{' '}
+            <a href="/sobre" target="_blank" className="text-teal-600 hover:underline">/sobre</a>
+          </p>
+        </div>
+        <button
+          onClick={handleSave}
+          disabled={saving}
+          className="flex items-center gap-2 px-5 py-2.5 bg-teal-600 text-white text-sm font-medium rounded-xl hover:bg-teal-700 disabled:opacity-50 transition-colors"
+        >
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+          {saved ? 'Salvo!' : 'Salvar'}
+        </button>
+      </div>
+
+      {/* Título e Subtítulo */}
+      <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-4">
+        <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">Hero</h3>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Título</label>
+          <input type="text" value={form.title} onChange={(e) => setField('title', e.target.value)} className={fieldClass} />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Subtítulo</label>
+          <input type="text" value={form.subtitle} onChange={(e) => setField('subtitle', e.target.value)} className={fieldClass} />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Imagem de Fundo do Hero
+            <span className="ml-1.5 text-xs font-normal text-gray-400">— opcional</span>
+          </label>
+          <BannerUploader
+            value={form.heroImage || ''}
+            onChange={(url) => setForm((prev) => ({ ...prev, heroImage: url }))}
+          />
+        </div>
+      </div>
+
+      {/* Quem Somos */}
+      <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-4">
+        <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">Quem Somos</h3>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Texto de apresentação</label>
+          <textarea rows={5} value={form.description} onChange={(e) => setField('description', e.target.value)} className={areaClass} />
+        </div>
+      </div>
+
+      {/* Missão / Visão / Valores */}
+      <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-4">
+        <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">Missão, Visão e Valores</h3>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Missão</label>
+          <textarea rows={3} value={form.mission} onChange={(e) => setField('mission', e.target.value)} className={areaClass} />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Visão</label>
+          <textarea rows={3} value={form.vision} onChange={(e) => setField('vision', e.target.value)} className={areaClass} />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Valores</label>
+          <textarea rows={3} value={form.values} onChange={(e) => setField('values', e.target.value)} className={areaClass} />
+        </div>
+      </div>
+
+      {/* Equipe */}
+      <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-4">
+        <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">Nossa Equipe</h3>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Texto sobre a equipe</label>
+          <textarea rows={3} value={form.teamDescription} onChange={(e) => setField('teamDescription', e.target.value)} className={areaClass} />
+        </div>
+      </div>
+
+      {/* Números */}
+      <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-4">
+        <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">Números em Destaque</h3>
+        <div className="grid grid-cols-2 gap-3">
+          {form.stats.map((stat, i) => (
+            <div key={i} className="flex gap-2">
+              <input
+                type="text"
+                value={stat.value}
+                onChange={(e) => setStat(i, 'value', e.target.value)}
+                placeholder="Ex: 50+"
+                className="w-24 px-3 py-2 border border-gray-200 rounded-xl text-sm font-semibold text-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+              <input
+                type="text"
+                value={stat.label}
+                onChange={(e) => setStat(i, 'label', e.target.value)}
+                placeholder="Rótulo"
+                className="flex-1 px-3 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Contato */}
+      <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-4">
+        <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">Contato</h3>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">E-mail</label>
+          <input type="email" value={form.contactEmail} onChange={(e) => setField('contactEmail', e.target.value)} className={fieldClass} />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Telefone</label>
+          <input type="tel" value={form.contactPhone} onChange={(e) => setField('contactPhone', e.target.value)} className={fieldClass} />
+        </div>
+      </div>
+
+      {/* Save bottom */}
+      <div className="flex justify-end pb-6">
+        <button
+          onClick={handleSave}
+          disabled={saving}
+          className="flex items-center gap-2 px-6 py-3 bg-teal-600 text-white text-sm font-medium rounded-xl hover:bg-teal-700 disabled:opacity-50 transition-colors"
+        >
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+          {saved ? '✓ Salvo com sucesso!' : 'Salvar alterações'}
+        </button>
       </div>
     </div>
   );
