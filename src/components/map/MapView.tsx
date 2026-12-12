@@ -44,32 +44,29 @@ function createCategoryIcon(category: string) {
   const color = categoryColors[category] || '#0f766e';
   const iconPath = categoryIconPaths[category] || '';
 
-  const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="48" viewBox="0 0 40 48">
-      <!-- Drop shadow -->
-      <filter id="shadow">
+  // Pin center is at (20, 19) in the 40×48 SVG.
+  // Icon is 24×24 scaled to 16×16 (scale = 16/24 = 0.6667).
+  // To center it: translate to (20 - 8, 19 - 8) = (12, 11).
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="48" viewBox="0 0 40 48">
+    <defs>
+      <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
         <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="rgba(0,0,0,0.3)"/>
       </filter>
-      <!-- Pin shape -->
-      <path d="M20 2 C10.6 2 3 9.6 3 19 C3 30.5 20 46 20 46 C20 46 37 30.5 37 19 C37 9.6 29.4 2 20 2 Z"
-        fill="${color}" filter="url(#shadow)"/>
-      <!-- Inner white circle -->
-      <circle cx="20" cy="19" r="11" fill="rgba(255,255,255,0.2)"/>
-      <!-- Icon centered at 20,19, scaled to 16x16 -->
-      <g transform="translate(8, 7) scale(0.667)">
-        <svg width="24" height="24" viewBox="0 0 24 24">
-          ${iconPath}
-        </svg>
-      </g>
-    </svg>
-  `;
+    </defs>
+    <path d="M20 2 C10.6 2 3 9.6 3 19 C3 30.5 20 46 20 46 C20 46 37 30.5 37 19 C37 9.6 29.4 2 20 2 Z"
+      fill="${color}" filter="url(#sh)"/>
+    <circle cx="20" cy="19" r="12" fill="rgba(255,255,255,0.18)"/>
+    <g transform="translate(12,11) scale(0.6667)">
+      <svg width="24" height="24" viewBox="0 0 24 24">${iconPath}</svg>
+    </g>
+  </svg>`;
 
   return L.divIcon({
     className: '',
     html: svg,
     iconSize: [40, 48],
     iconAnchor: [20, 48],
-    popupAnchor: [0, -48],
+    popupAnchor: [0, -50],
   });
 }
 
