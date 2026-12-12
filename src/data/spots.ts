@@ -336,13 +336,13 @@ export const categoryLabels: Record<string, string> = {
 };
 
 export const categoryColors: Record<string, string> = {
-  praia: '#06b6d4',
-  cultural: '#8b5cf6',
-  historico: '#f59e0b',
-  ecologico: '#22c55e',
-  gastronomico: '#ef4444',
-  religioso: '#6366f1',
-  esportivo: '#f97316',
-  educacional: '#0ea5e9',
-  eventos: '#ec4899',
+  praia:       '#0ea5e9', // azul-céu
+  cultural:    '#a855f7', // roxo vibrante
+  historico:   '#d97706', // âmbar/marrom-dourado
+  ecologico:   '#16a34a', // verde-floresta
+  gastronomico:'#dc2626', // vermelho-tomate
+  religioso:   '#7c3aed', // violeta escuro — bem diferente do roxo cultural
+  esportivo:   '#f97316', // laranja
+  educacional: '#0284c7', // azul-marinho médio — bem diferente do azul-ciano de praia
+  eventos:     '#db2777', // rosa-pink
 };
