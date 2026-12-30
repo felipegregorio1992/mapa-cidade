@@ -1,23 +1,40 @@
 import { NextRequest, NextResponse } from 'next/server';
 import cloudinary from '@/lib/cloudinary';
+import { getSession } from '@/lib/auth';
+import { rateLimit } from '@/lib/rateLimit';
+
+const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_FILES = 10;
 
 export async function POST(request: NextRequest) {
   try {
-    const formData = await request.formData();
-    const files = formData.getAll('files') as File[];
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ error: 'Faça login para enviar fotos' }, { status: 401 });
+    }
+    if (!rateLimit(`upload:${session.userId}`, 20, 60000)) {
+      return NextResponse.json({ error: 'Muitos envios. Aguarde 1 minuto.' }, { status: 429 });
+    }
 
-    if (!files || files.length === 0) {
+    const formData = await request.formData();
+    const files = formData.getAll('files').filter((f): f is File => f instanceof File);
+
+    if (files.length === 0) {
       return NextResponse.json(
         { error: 'Nenhum arquivo enviado' },
         { status: 400 }
       );
     }
 
+    if (files.length > MAX_FILES) {
+      return NextResponse.json({ error: `Envie no máximo ${MAX_FILES} fotos por vez` }, { status: 400 });
+    }
+
     const uploadedUrls: string[] = [];
 
     for (const file of files) {
       // Validações
-      if (!file.type.startsWith('image/')) {
+      if (!ALLOWED_TYPES.includes(file.type)) {
         continue;
       }
 
@@ -44,7 +61,7 @@ export async function POST(request: NextRequest) {
 
     if (uploadedUrls.length === 0) {
       return NextResponse.json(
-        { error: 'Nenhuma imagem válida (JPG/PNG até 5MB)' },
+        { error: 'Nenhuma imagem válida (JPG, PNG ou WEBP até 5MB)' },
         { status: 400 }
       );
     }

@@ -3,12 +3,11 @@ import { signToken } from '@/lib/auth';
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { loginSchema } from '@/lib/validations';
-import { rateLimit } from '@/lib/rateLimit';
+import { clientIp, rateLimit } from '@/lib/rateLimit';
 
 export async function POST(request: NextRequest) {
   try {
-    const ip = request.headers.get('x-forwarded-for') || 'unknown';
-    if (!rateLimit(ip, 5, 60000)) {
+    if (!rateLimit(`login:${clientIp(request)}`, 5, 60000)) {
       return NextResponse.json(
         { error: 'Muitas tentativas. Aguarde 1 minuto.' },
         { status: 429 }

@@ -1,4 +1,4 @@
-import { TouristSpot, Event } from '@/types';
+import type { TouristSpot, Event } from '@/types';
 
 export const touristSpots: TouristSpot[] = [
   {

@@ -1,3 +1,5 @@
+import type { NextRequest } from 'next/server';
+
 const rateMap = new Map<string, { count: number; resetTime: number }>();
 
 export function rateLimit(ip: string, limit = 10, windowMs = 60000): boolean {
@@ -15,6 +17,10 @@ export function rateLimit(ip: string, limit = 10, windowMs = 60000): boolean {
 
   record.count++;
   return true;
+}
+
+export function clientIp(request: NextRequest): string {
+  return request.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
 }
 
 // Limpa entradas expiradas periodicamente

@@ -2,24 +2,27 @@ import clientPromise from '@/lib/mongodb';
 import { signToken } from '@/lib/auth';
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
+import { registerSchema } from '@/lib/validations';
+import { clientIp, rateLimit } from '@/lib/rateLimit';
 
 export async function POST(request: NextRequest) {
   try {
-    const { name, email, password } = await request.json();
-
-    if (!name || !email || !password) {
+    if (!rateLimit(`register:${clientIp(request)}`, 5, 60000)) {
       return NextResponse.json(
-        { error: 'Nome, email e senha são obrigatórios' },
+        { error: 'Muitas tentativas. Aguarde 1 minuto.' },
+        { status: 429 }
+      );
+    }
+
+    const parsed = registerSchema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0].message },
         { status: 400 }
       );
     }
 
-    if (password.length < 6) {
-      return NextResponse.json(
-        { error: 'A senha deve ter pelo menos 6 caracteres' },
-        { status: 400 }
-      );
-    }
+    const { name, email, password } = parsed.data;
 
     const client = await clientPromise;
     const db = client.db('turismo-marica');
